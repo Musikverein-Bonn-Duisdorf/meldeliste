@@ -6415,6 +6415,37 @@ select.profile-control {
   min-width: 0;
 }
 
+/* MELD-256: Abfrage as list — name | answer; 1 col narrow, 2 cols wide */
+.melde-response-readonly-chips.melde-response-chips--abfrage,
+.melde-response-editable-chips.melde-response-chips--abfrage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.35rem 0.65rem;
+  align-items: start;
+  width: 100%;
+}
+
+@media (min-width: 720px) {
+  .melde-response-readonly-chips.melde-response-chips--abfrage,
+  .melde-response-editable-chips.melde-response-chips--abfrage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.melde-response-chips--abfrage .melde-response-chip-unit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+
+.melde-response-chips--abfrage .melde-response-chip-abfrage {
+  min-width: 0;
+}
+
 .melde-response-chip-abfrage {
   display: block;
   box-sizing: border-box;
