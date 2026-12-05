@@ -2976,12 +2976,33 @@ ORDER BY `Nachname`, `Vorname`;",
         return $html;
     }
 
-    private function renderReadOnlyResponseChipRowHtml(array $entries, callable $h) {
+    /** True when Termin has a non-empty Abfrage (defaultFreeText). */
+    private function hasAbfrage() {
+        return $this->defaultFreeText !== null && trim((string)$this->defaultFreeText) !== '';
+    }
+
+    /**
+     * List-layout class for Ja/Unsicher chip rows when Abfrage is set (MELD-256).
+     * @param int $wert 1|2|3
+     */
+    private function responseChipsAbfrageClass($wert) {
+        $wert = (int)$wert;
+        if(($wert === 1 || $wert === 3) && $this->hasAbfrage()) {
+            return ' melde-response-chips--abfrage';
+        }
+        return '';
+    }
+
+    /**
+     * @param int $wert 1|2|3 response status (Absagen keep wrap layout)
+     */
+    private function renderReadOnlyResponseChipRowHtml(array $entries, callable $h, $wert = 0) {
         $sorted = $this->sortResponseEntriesByRegister($entries);
         if(!count($sorted)) {
             return '';
         }
-        $html = '<div class="mail-recipient-chips melde-response-readonly-chips" role="list">';
+        $html = '<div class="mail-recipient-chips melde-response-readonly-chips'
+            .$this->responseChipsAbfrageClass($wert).'" role="list">';
         foreach($sorted as $entry) {
             $html .= $this->renderReadOnlyResponseChipHtml($entry, $h);
         }
@@ -2998,7 +3019,7 @@ ORDER BY `Nachname`, `Vorname`;",
         $h = function ($s) {
             return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
         };
-        $row = $this->renderReadOnlyResponseChipRowHtml($entries, $h);
+        $row = $this->renderReadOnlyResponseChipRowHtml($entries, $h, $wert);
         if($row === '') {
             return '';
         }
@@ -3023,7 +3044,7 @@ ORDER BY `Nachname`, `Vorname`;",
             if(!count($section['entries'])) {
                 continue;
             }
-            $row = $this->renderReadOnlyResponseChipRowHtml($section['entries'], $h);
+            $row = $this->renderReadOnlyResponseChipRowHtml($section['entries'], $h, $section['wert']);
             if($row === '') {
                 continue;
             }
@@ -3076,7 +3097,8 @@ ORDER BY `Nachname`, `Vorname`;",
         $html = '<div class="melde-response-editable-section" data-melde-wert="'.$wert.'">';
         $sorted = $this->sortResponseEntriesByRegister($entries);
         if(count($sorted)) {
-            $html .= '<div class="mail-recipient-chips melde-response-editable-chips" role="list">';
+            $html .= '<div class="mail-recipient-chips melde-response-editable-chips'
+                .$this->responseChipsAbfrageClass($wert).'" role="list">';
             foreach($sorted as $entry) {
                 $html .= $this->renderEditableResponseChipHtml($entry, $wert, $h);
             }
