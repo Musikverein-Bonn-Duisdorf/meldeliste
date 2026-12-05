@@ -2,6 +2,10 @@
 
 Automatisch aus Git-Release-Commits erzeugt.
 
+## 2026-12-05-38b3c (2026-12-05)
+
+- MELD-259: Abfrage-Liste immer eine Spalte
+
 ## 2026-12-05-0e420 (2026-12-05)
 
 - MELD-257: Abfrage-Liste einheitliche Chips und Klartext
