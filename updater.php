@@ -37,47 +37,25 @@ if($gitAction === 'check') {
 }
 
 if($gitAction === 'update' || isset($_POST['pull'])) {
-    $pull = gitPullOrigin($branchName);
+    require_once __DIR__.'/libs/remoteUpdate.php';
+    $result = meldeGitUpdateAndRepair($branchName, array('captureReport' => true));
     $pullOutput = array(
-        'lines' => $pull['lines'],
-        'vCurrent' => $pull['vCurrent'],
-        'vNew' => $pull['vNew'],
-        'updated' => $pull['updated'],
-        'dbRepaired' => false,
+        'lines' => $result['lines'],
+        'vCurrent' => $result['vCurrent'],
+        'vNew' => $result['vNew'],
+        'updated' => $result['updated'],
+        'dbRepaired' => $result['dbRepaired'],
     );
-    if($pullOutput['updated']) {
-        $logentry = new Log;
-        $logentry->info('<b>Software Update</b> from version <b>'.$pullOutput['vCurrent'].'</b> to <b>'.$pullOutput['vNew'].'</b>');
-    }
-
-    // After pull: drop opcache for schema/defaults, then repair when code changed
-    // or schema is behind. Always-repair-on-update avoids SchemaVersion bumping
-    // while stale ConfigDefaults skipped new parameters (MELD-249).
-    if(function_exists('meldeInvalidateSchemaOpcache')) {
-        meldeInvalidateSchemaOpcache();
-    }
-    elseif(function_exists('getExpectedSchemaVersion')) {
-        getExpectedSchemaVersion(true);
-    }
-    $postPullMgr = new DatabaseManager();
-    $needRepair = !empty($pullOutput['updated']) || $postPullMgr->isSchemaOutdated(true);
-    if($needRepair) {
-        require_once __DIR__.'/dbintegrity.php';
-        try {
-            ob_start();
-            DBCheckIntegrity('repair');
-            $reportHtml = ob_get_clean();
-            $_SESSION['db_integrity_report_html'] = $reportHtml;
+    if($result['needRepair']) {
+        if($result['error'] !== null) {
+            $_SESSION['db_integrity_error'] = $result['error'];
+        }
+        else {
+            $_SESSION['db_integrity_report_html'] = $result['reportHtml'];
             $_SESSION['db_integrity_mode'] = 'repair';
-            $_SESSION['db_integrity_after_pull'] = 1;
-            $pullOutput['dbRepaired'] = true;
-            $_SESSION['updater_pull_output'] = $pullOutput;
         }
-        catch(Throwable $e) {
-            $_SESSION['db_integrity_error'] = $e->getMessage();
-            $_SESSION['db_integrity_after_pull'] = 1;
-            $_SESSION['updater_pull_output'] = $pullOutput;
-        }
+        $_SESSION['db_integrity_after_pull'] = 1;
+        $_SESSION['updater_pull_output'] = $pullOutput;
         redirectAfterPost('updater.php');
     }
     $_SESSION['updater_pull_output'] = $pullOutput;
