@@ -2,6 +2,10 @@
 
 Automatisch aus Git-Release-Commits erzeugt.
 
+## 2026-12-05-0e420 (2026-12-05)
+
+- MELD-257: Abfrage-Liste einheitliche Chips und Klartext
+
 ## 2026-12-05-c4d3d (2026-12-05)
 
 - MELD-256: Abfrage-Box und Name-Chip gleiche Hoehe
