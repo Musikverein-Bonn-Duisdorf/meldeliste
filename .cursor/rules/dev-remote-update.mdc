@@ -1,0 +1,22 @@
+---
+description: Nach Push/Merge auf origin/dev die Dev-Instanz per Update-API aktualisieren und DB reparieren
+alwaysApply: true
+---
+
+# Dev-Instanz nach Push auf `dev`
+
+Dev-Host: `https://meldeliste-dev.musikverein-bonn-duisdorf.de`
+
+Sobald Code auf **`origin/dev`** liegt (Merge nach Freigabe für `dev`, oder expliziter Push auf `dev`):
+
+1. **Sofort** die Dev-Instanz aktualisieren — nicht auf Nachfrage warten:
+   ```bash
+   ./scripts/remote-update-dev.sh
+   ```
+2. Das Script ruft `cron.php?cmd=update` auf (git pull + bei Bedarf DB-Repair).
+3. Auth: Env **`MELDELISTE_DEV_UPDATE_TOKEN`** = `$updateToken` in der Server-`config.php` (mind. 32 Zeichen, nicht `$cronID` / `$backupToken`).
+4. Optional: **`MELDELISTE_DEV_URL`** überschreibt die Base-URL (Default siehe oben).
+
+Wenn das Token fehlt oder der Call 403 liefert: kurz melden, dass `$updateToken` auf dem Server und das Secret in der Agent-Umgebung gesetzt werden müssen — nicht raten oder Tokens in den Chat schreiben.
+
+Nicht bei reinen Feature-Branch-Pushes ohne Merge nach `dev`. Nicht für `master` (dort gilt weiterhin Release-Workflow / ggf. eigener Prod-Update).

@@ -27,6 +27,7 @@ Do **not** rely on Smart Commits (`#done` etc.) to close tickets — Freigabe an
    - Optionally comment on the Jira issue with the PR URL (panel usually picks it up anyway).
    - **Babysit the PR autonomously** until merge-ready, then `./scripts/git-flow.sh merge-pr` — no second ask once Freigabe für `dev` was given.
    - **Immediately after the merge into `dev`:** set Jira to **Review**. The ticket stays in Review while branch `dev` is tested.
+   - **Immediately after the merge into `dev`:** Dev-Instanz aktualisieren — `./scripts/remote-update-dev.sh` (Regel `dev-remote-update`: git pull + DB-Repair per API).
 4. After testing on `dev` is OK, wait for **Freigabe für den Branch `master`** („nach `master`“, „releasen“). Then `./scripts/git-flow.sh release-master` (merge `dev`→`master`, `makeVersion`, push, sync release files back to `dev`).
 5. **Delete the feature branch on GitHub** once it is in `master`. Never delete `master` or `dev`.
 6. Set Jira to **Fertig** only after the master release (or when the user says done without release). Add a short release comment (version/`makeVersion` id) as usual. Do **not** leave the ticket in **In Arbeit** once it is on `dev` — that is **Review**.

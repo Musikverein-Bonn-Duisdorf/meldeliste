@@ -32,11 +32,16 @@ $cronID = 'xxxx-xxxx-xxxx-xxxx';
 // Generate e.g.: openssl rand -hex 32  (must be at least 32 characters). Do not reuse $cronID.
 $backupToken = '';
 
+// Dedicated secret for remote HTTP update (cron.php?cmd=update): git pull + DB repair. Opt-in; do not reuse $cronID / $backupToken.
+// Generate e.g.: openssl rand -hex 32  (must be at least 32 characters).
+$updateToken = '';
+
 $googlemapsapi = "xxxx-xxxx-xxxx-xxxx";
 
 global $mailconfig;
 global $cronID;
 global $backupToken;
+global $updateToken;
 global $dbprefix;
 global $archivDbPrefix;
 global $googlemapsapi;

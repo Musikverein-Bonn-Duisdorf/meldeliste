@@ -50,6 +50,45 @@ if($cmd === 'backup') {
     }
 }
 
+// Git pull + DB repair: CLI uses cronID; HTTP uses dedicated $updateToken (MELD-258)
+if($cmd === 'update') {
+    require_once __DIR__.'/libs/remoteUpdate.php';
+    if(PHP_SAPI === 'cli') {
+        if(!isset($_GET['id']) || (string)$_GET['id'] !== (string)$GLOBALS['cronID']) {
+            die("ID invalid\n");
+        }
+    }
+    else {
+        $provided = updateHttpExtractProvidedToken();
+        if(!updateHttpTokenValid($provided)) {
+            http_response_code(403);
+            header('Content-Type: text/plain; charset=utf-8');
+            if(!updateHttpTokenConfigured()) {
+                die("HTTP update disabled: set \$updateToken in config.php (min ".UPDATE_HTTP_TOKEN_MIN_LEN." chars), or use updater.php / CLI: php cron.php <cronId> update\n");
+            }
+            die("HTTP update unauthorized: invalid update token\n");
+        }
+    }
+    mkAdmin();
+    header('Content-Type: text/plain; charset=utf-8');
+    $result = meldeGitUpdateAndRepair();
+    echo date('Y-m-d H:i:s')."\n";
+    echo 'branch='.$result['branch']."\n";
+    echo 'from='.$result['vCurrent'].' to='.$result['vNew']."\n";
+    echo 'updated='.($result['updated'] ? '1' : '0')."\n";
+    echo 'dbRepaired='.($result['dbRepaired'] ? '1' : '0')."\n";
+    if(!empty($result['lines'])) {
+        echo "--- pull ---\n";
+        echo implode("\n", $result['lines'])."\n";
+    }
+    if(!empty($result['error'])) {
+        http_response_code(500);
+        echo 'error='.$result['error']."\n";
+        exit(1);
+    }
+    exit(0);
+}
+
 if(!isset($_GET['id'])) {
     die("no ID specified\n");
 }
