@@ -1,8 +1,8 @@
 <?php
 $version = array(
-	 'String' => "2026-11-08-cb27e",
-	 'Date' => "2026-11-08",
-	 'Hash' => "1f6af95ad3690ca77268c57cf1010e1a32bcb27e"
+	 'String' => "2026-12-05-c4d3d",
+	 'Date' => "2026-12-05",
+	 'Hash' => "9684f39cdb365617638042d71a8f36c0d94c4d3d"
 );
 
 global $version;
